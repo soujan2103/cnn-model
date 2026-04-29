@@ -1,25 +1,22 @@
 import streamlit as st
-import random
+import numpy as np
+from tensorflow.keras.models import load_model
+from tensorflow.keras.preprocessing.sequence import pad_sequences
 
-st.title("Text Sentiment Predictor")
+st.title("CNN Text Prediction App")
+
+model = load_model("cnn_model.h5")
+
+def preprocess(text):
+    seq = [ord(c) % 100 for c in text]
+    return pad_sequences([seq], maxlen=10)
 
 user_input = st.text_input("Enter text:")
 
-positive_words = ["love", "good", "great", "excellent", "happy", "amazing"]
-negative_words = ["hate", "bad", "worst", "terrible", "sad", "poor"]
-
 if st.button("Predict"):
-    if user_input.strip() == "":
-        st.warning("Please enter text")
+    if user_input:
+        data = preprocess(user_input)
+        pred = model.predict(data)
+        st.write("Prediction:", float(pred[0][0]))
     else:
-        text = user_input.lower()
-
-        score = round(random.uniform(0.6, 0.95), 2)
-
-        if any(word in text for word in positive_words):
-            st.success(f"Positive 😊 | Confidence: {score}")
-        elif any(word in text for word in negative_words):
-            st.error(f"Negative 😠 | Confidence: {score}")
-        else:
-            neutral_score = round(random.uniform(0.4, 0.6), 2)
-            st.info(f"Neutral 🤔 | Confidence: {neutral_score}")
+        st.warning("Enter text")
